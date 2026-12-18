@@ -29,17 +29,18 @@ afterEach(() => {
 });
 
 describe("/api/sentry-test", () => {
-  it("responde 404 si no hay SENTRY_TEST_TOKEN configurado", async () => {
+  it("responde 200 y envía el error si no hay SENTRY_TEST_TOKEN (abierto)", async () => {
     delete process.env.SENTRY_TEST_TOKEN;
     const { res, captura } = crearRespuesta();
 
-    await handler(peticion({ "x-sentry-test-token": TOKEN }), res);
+    await handler(peticion(), res);
 
-    expect(captura.status).toBe(404);
-    expect(captureError).not.toHaveBeenCalled();
+    expect(captura.status).toBe(200);
+    expect(captureError).toHaveBeenCalledTimes(1);
+    expect(flushSentry).toHaveBeenCalledWith(2000);
   });
 
-  it("responde 404 si falta el header del token", async () => {
+  it("responde 404 si hay token configurado y falta el header", async () => {
     const { res, captura } = crearRespuesta();
 
     await handler(peticion(), res);

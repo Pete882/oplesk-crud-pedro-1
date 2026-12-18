@@ -9,18 +9,20 @@ function cabecera(req: ApiRequest, nombre: string): string | undefined {
 }
 
 /**
- * Disparador controlado para comprobar en producción que los errores llegan a Sentry.
- * Exige el header `x-sentry-test-token` con el valor de SENTRY_TEST_TOKEN; sin
- * token configurado o con un valor distinto responde 404 para no revelar la ruta.
- * No lee ni devuelve datos de la petición.
+ * Disparador para comprobar en producción que los errores llegan a Sentry.
+ * Si SENTRY_TEST_TOKEN está definido, exige el header `x-sentry-test-token`;
+ * si no, queda abierto para poder verificar con un GET normal (solo envía un
+ * error sintético, sin datos de la petición).
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const esperado = process.env.SENTRY_TEST_TOKEN;
-  const recibido = cabecera(req, TOKEN_HEADER);
 
-  if (!esperado || !recibido || recibido !== esperado) {
-    res.status(404).json({ error: "Not found" });
-    return;
+  if (esperado) {
+    const recibido = cabecera(req, TOKEN_HEADER);
+    if (!recibido || recibido !== esperado) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
   }
 
   if (!process.env.SENTRY_DSN) {

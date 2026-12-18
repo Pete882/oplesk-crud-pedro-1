@@ -38,16 +38,19 @@ local se añaden a `.env.local` (ignorado por Git).
 
 ## Endpoint de prueba
 
-`GET /api/sentry-test` exige el header `x-sentry-test-token` con el valor de
-`SENTRY_TEST_TOKEN`:
+`GET /api/sentry-test` envía un error sintético y responde `200`. Si
+`SENTRY_TEST_TOKEN` está definido, exige el header `x-sentry-test-token` con ese
+valor; si no, queda abierto para poder verificar con un GET normal.
 
 | Caso | Respuesta |
 | :--- | :--- |
-| Sin `SENTRY_TEST_TOKEN` configurado, sin header o token incorrecto | `404` |
-| Token correcto pero sin `SENTRY_DSN` | `503` |
-| Token correcto y DSN configurado | `200 {"ok":true}` y evento enviado |
+| Sin `SENTRY_TEST_TOKEN` y con `SENTRY_DSN` | `200 {"ok":true}` y evento enviado (abierto) |
+| `SENTRY_TEST_TOKEN` definido y header correcto | `200 {"ok":true}` y evento enviado |
+| `SENTRY_TEST_TOKEN` definido, sin header o token incorrecto | `404` |
+| Sin `SENTRY_DSN` | `503` |
 
-No lee ni devuelve datos de la petición. Para habilitarlo en producción:
+No lee ni devuelve datos de la petición. Al quedar abierto sin token, cualquiera
+puede disparar eventos de prueba; para cerrarlo:
 
 ```bash
 vercel env add SENTRY_TEST_TOKEN production
@@ -55,6 +58,10 @@ vercel env add SENTRY_TEST_TOKEN production
 curl -H "x-sentry-test-token: $SENTRY_TEST_TOKEN" \
   https://oplesk-crud-882.vercel.app/api/sentry-test
 ```
+
+Para la verificación básica en producción basta con abrir la URL
+`https://oplesk-crud-882.vercel.app/api/sentry-test` (debe responder
+`200 {"ok":true}`).
 
 En Sentry debe aparecer un evento `Sentry test error` con
 `environment: production`, `release` igual al commit y los tags
