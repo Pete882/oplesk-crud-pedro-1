@@ -8,15 +8,9 @@ vi.mock("../../lib/sentry.ts", () => ({
   flushSentry: vi.fn(),
 }));
 
-const TOKEN = "token-de-prueba";
 const DSN = "https://dsn-de-prueba.test/1";
 
-function peticion(headers: Record<string, string> = {}) {
-  return { method: "GET", headers };
-}
-
 beforeEach(() => {
-  process.env.SENTRY_TEST_TOKEN = TOKEN;
   process.env.SENTRY_DSN = DSN;
   vi.mocked(captureError).mockReset();
   vi.mocked(flushSentry).mockReset();
@@ -24,54 +18,15 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.SENTRY_TEST_TOKEN;
   delete process.env.SENTRY_DSN;
+  delete process.env.SENTRY_TEST_TOKEN;
 });
 
 describe("/api/sentry-test", () => {
-  it("responde 200 y envía el error si no hay SENTRY_TEST_TOKEN (abierto)", async () => {
-    delete process.env.SENTRY_TEST_TOKEN;
+  it("responde 200 y envía el error con un GET normal", async () => {
     const { res, captura } = crearRespuesta();
 
-    await handler(peticion(), res);
-
-    expect(captura.status).toBe(200);
-    expect(captureError).toHaveBeenCalledTimes(1);
-    expect(flushSentry).toHaveBeenCalledWith(2000);
-  });
-
-  it("responde 404 si hay token configurado y falta el header", async () => {
-    const { res, captura } = crearRespuesta();
-
-    await handler(peticion(), res);
-
-    expect(captura.status).toBe(404);
-    expect(captureError).not.toHaveBeenCalled();
-  });
-
-  it("responde 404 si el token no coincide", async () => {
-    const { res, captura } = crearRespuesta();
-
-    await handler(peticion({ "x-sentry-test-token": "otro-token" }), res);
-
-    expect(captura.status).toBe(404);
-    expect(captureError).not.toHaveBeenCalled();
-  });
-
-  it("responde 503 si falta el DSN", async () => {
-    delete process.env.SENTRY_DSN;
-    const { res, captura } = crearRespuesta();
-
-    await handler(peticion({ "x-sentry-test-token": TOKEN }), res);
-
-    expect(captura.status).toBe(503);
-    expect(captureError).not.toHaveBeenCalled();
-  });
-
-  it("reporta el error y responde 200 con el token correcto", async () => {
-    const { res, captura } = crearRespuesta();
-
-    await handler(peticion({ "x-sentry-test-token": TOKEN }), res);
+    await handler({ method: "GET" }, res);
 
     expect(captura.status).toBe(200);
     expect(captura.body).toEqual({
@@ -84,7 +39,26 @@ describe("/api/sentry-test", () => {
       method: "GET",
     });
     expect(flushSentry).toHaveBeenCalledWith(2000);
-    expect(JSON.stringify(captura.body)).not.toContain(TOKEN);
+  });
+
+  it("responde 200 aunque SENTRY_TEST_TOKEN esté definido", async () => {
+    process.env.SENTRY_TEST_TOKEN = "token-configurado";
+    const { res, captura } = crearRespuesta();
+
+    await handler({ method: "GET" }, res);
+
+    expect(captura.status).toBe(200);
+    expect(captureError).toHaveBeenCalledTimes(1);
+  });
+
+  it("responde 503 si falta el DSN", async () => {
+    delete process.env.SENTRY_DSN;
+    const { res, captura } = crearRespuesta();
+
+    await handler({ method: "GET" }, res);
+
+    expect(captura.status).toBe(503);
+    expect(captureError).not.toHaveBeenCalled();
   });
 
   it("espera el flush antes de responder", async () => {
@@ -97,7 +71,7 @@ describe("/api/sentry-test", () => {
     );
     const { res, captura } = crearRespuesta();
 
-    const pendiente = handler(peticion({ "x-sentry-test-token": TOKEN }), res);
+    const pendiente = handler({ method: "GET" }, res);
     await Promise.resolve();
 
     expect(captura.terminado).toBe(false);

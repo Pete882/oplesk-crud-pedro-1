@@ -9,7 +9,7 @@ solo de servidor.
 | Variable | Obligatoria | Uso |
 | :--- | :--- | :--- |
 | `SENTRY_DSN` | Sí | Sin ella no se inicializa Sentry ni se espera el flush. Configurada en Vercel (Production). |
-| `SENTRY_TEST_TOKEN` | No | Activa `/api/sentry-test`; sin ella el endpoint responde `404`. |
+| `SENTRY_TEST_TOKEN` | No | Ya no bloquea `/api/sentry-test`; se conserva por compatibilidad con el entorno. |
 | `SENTRY_ENVIRONMENT` | No | Sobrescribe el entorno; por defecto `VERCEL_ENV` o `development`. |
 | `SENTRY_RELEASE` | No | Sobrescribe la release; por defecto `VERCEL_GIT_COMMIT_SHA`. |
 
@@ -38,30 +38,25 @@ local se añaden a `.env.local` (ignorado por Git).
 
 ## Endpoint de prueba
 
-`GET /api/sentry-test` envía un error sintético y responde `200`. Si
-`SENTRY_TEST_TOKEN` está definido, exige el header `x-sentry-test-token` con ese
-valor; si no, queda abierto para poder verificar con un GET normal.
+`GET /api/sentry-test` envía un error sintético y responde `200` con un GET
+normal, para poder verificar en producción sin cabeceras adicionales.
 
 | Caso | Respuesta |
 | :--- | :--- |
-| Sin `SENTRY_TEST_TOKEN` y con `SENTRY_DSN` | `200 {"ok":true}` y evento enviado (abierto) |
-| `SENTRY_TEST_TOKEN` definido y header correcto | `200 {"ok":true}` y evento enviado |
-| `SENTRY_TEST_TOKEN` definido, sin header o token incorrecto | `404` |
+| `SENTRY_DSN` configurado | `200 {"ok":true}` y evento enviado |
 | Sin `SENTRY_DSN` | `503` |
 
-No lee ni devuelve datos de la petición. Al quedar abierto sin token, cualquiera
-puede disparar eventos de prueba; para cerrarlo:
+No lee ni devuelve datos de la petición: solo envía `Sentry test error` con los
+tags `route` y `method`. Como está abierto, cualquiera puede generar eventos de
+prueba; si quieres cerrarlo más adelante, basta con volver a exigir
+`SENTRY_TEST_TOKEN` en el handler.
+
+Verificación en producción:
 
 ```bash
-vercel env add SENTRY_TEST_TOKEN production
-# y tras el deploy:
-curl -H "x-sentry-test-token: $SENTRY_TEST_TOKEN" \
-  https://oplesk-crud-882.vercel.app/api/sentry-test
+curl https://oplesk-crud-882.vercel.app/api/sentry-test
+# {"ok":true,"message":"Error de prueba enviado a Sentry"}
 ```
-
-Para la verificación básica en producción basta con abrir la URL
-`https://oplesk-crud-882.vercel.app/api/sentry-test` (debe responder
-`200 {"ok":true}`).
 
 En Sentry debe aparecer un evento `Sentry test error` con
 `environment: production`, `release` igual al commit y los tags
@@ -72,9 +67,9 @@ En Sentry debe aparecer un evento `Sentry test error` con
 ```
 lib/sentry.ts        -> init, sanitizeEvent, captureError y flushSentry
 lib/http.ts          -> sendInternalError (flush antes de responder 500)
-api/sentry-test.ts   -> disparador controlado por token
+api/sentry-test.ts   -> disparador de prueba (responde 200 con un GET normal)
 tests/unit/sentry.test.ts        -> redacción de PII
 tests/unit/sentry-guard.test.ts  -> sin eventos en tests
 tests/unit/http.test.ts          -> flush antes del 500
-tests/api/sentry-test.test.ts    -> 404/503/200 y flush
+tests/api/sentry-test.test.ts    -> 503/200 y flush
 ```
