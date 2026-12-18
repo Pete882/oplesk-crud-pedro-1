@@ -42,12 +42,13 @@ correos ni cuerpos de la petición.
 ```
 api/users/index.ts      -> GET (lista) y POST (crear)
 api/users/[id].ts       -> GET, PATCH y DELETE (soft delete)
-api/_lib/sentry.ts      -> captura de errores 500 sin PII
+lib/sentry.ts           -> captura de errores 500 sin PII
 lib/http.ts             -> helpers de respuesta, cuerpo y error 500
 lib/validation.ts       -> validación de correo, nombre, UUID y payloads
 lib/users.ts            -> acceso a datos de public.usuarios
 lib/supabase.ts         -> cliente con SUPABASE_URL + SUPABASE_SECRET_KEY
 public/index.html       -> panel AutoElite GT (consumo del CRUD)
+vercel.json             -> incluye lib/** en el bundle de las funciones
 ```
 
 ## Entorno
