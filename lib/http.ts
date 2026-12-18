@@ -4,6 +4,7 @@ import { captureError, flushSentry } from "./sentry.ts";
 export type ApiRequest = {
   method?: string;
   query?: Record<string, string | string[] | undefined>;
+  headers?: Record<string, string | string[] | undefined>;
   body?: unknown;
 };
 
