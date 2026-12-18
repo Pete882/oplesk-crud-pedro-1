@@ -52,5 +52,5 @@
 2. `lib/sentry.ts` toma `SENTRY_DSN` del entorno, usa `environment` (`SENTRY_ENVIRONMENT` o `VERCEL_ENV`) y `release` (`SENTRY_RELEASE` o `VERCEL_GIT_COMMIT_SHA`).
 3. `beforeSend` elimina `request`/`user` y redacta correos en mensajes, excepciones, breadcrumbs, tags, extra y contexts; `dataCollection` desactiva PII (equivalente a `sendDefaultPii: false`).
 4. Antes de responder el `500` se espera `Sentry.flush(2000)` para que la función serverless no se congele.
-5. `/api/sentry-test` es el disparador: si `SENTRY_TEST_TOKEN` está definido exige el header `x-sentry-test-token` (404 si no coincide); si no, responde `200` y envía el error de prueba para poder verificar con un GET normal. Sin DSN responde `503`.
+5. `/api/sentry-test` es el disparador: envía un error sintético y responde `200` con un GET normal (sin cabeceras); sin `SENTRY_DSN` responde `503`.
 6. El panel es estático y no carga SDK de navegador; la captura es solo servidor. Detalle en `docs/actividad-9/sentry.md`.
