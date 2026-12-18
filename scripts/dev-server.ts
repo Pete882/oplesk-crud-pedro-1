@@ -9,6 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname, resolve, sep } from "node:path";
 import usersIndex from "../api/users/index.ts";
 import usersById from "../api/users/[id].ts";
+import sentryTest from "../api/sentry-test.ts";
 import type { ApiResponse } from "../lib/http.ts";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -86,10 +87,18 @@ const servidor = createServer(async (req, res) => {
   const pathname = decodeURIComponent(url.pathname);
 
   try {
+    if (pathname === "/api/sentry-test") {
+      await sentryTest(
+        { method: req.method ?? "GET", headers: req.headers },
+        adaptar(res),
+      );
+      return;
+    }
+
     if (pathname === "/api/users" || pathname === "/api/users/") {
       const body = await leerCuerpo(req);
       const query = Object.fromEntries(url.searchParams);
-      await usersIndex({ method: req.method ?? "GET", query, body }, adaptar(res));
+      await usersIndex({ method: req.method ?? "GET", query, headers: req.headers, body }, adaptar(res));
       return;
     }
 
@@ -97,7 +106,7 @@ const servidor = createServer(async (req, res) => {
     if (rutaConId) {
       const body = await leerCuerpo(req);
       const query = { ...Object.fromEntries(url.searchParams), id: rutaConId[1] ?? "" };
-      await usersById({ method: req.method ?? "GET", query, body }, adaptar(res));
+      await usersById({ method: req.method ?? "GET", query, headers: req.headers, body }, adaptar(res));
       return;
     }
 

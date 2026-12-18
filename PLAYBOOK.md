@@ -45,3 +45,12 @@
 3. `vercel.json` fija `git.deploymentEnabled: false`: Vercel no publica por su cuenta y ningún cambio llega a producción si los tests fallan.
 4. Los PR ya no generan preview automático; se revisa en local con `npm run dev` o con un `vercel deploy` manual.
 5. Detalle y secrets en `docs/actividad-8/ci.md`.
+
+## Actividad 9 · Errores con Sentry
+
+1. Solo se reportan fallos inesperados (`500`) desde `sendInternalError`; `400/404/405/409` no generan eventos y los tests tampoco (`VITEST`/`NODE_ENV=test`).
+2. `lib/sentry.ts` toma `SENTRY_DSN` del entorno, usa `environment` (`SENTRY_ENVIRONMENT` o `VERCEL_ENV`) y `release` (`SENTRY_RELEASE` o `VERCEL_GIT_COMMIT_SHA`).
+3. `beforeSend` elimina `request`/`user` y redacta correos en mensajes, excepciones, breadcrumbs, tags, extra y contexts; `dataCollection` desactiva PII (equivalente a `sendDefaultPii: false`).
+4. Antes de responder el `500` se espera `Sentry.flush(2000)` para que la función serverless no se congele.
+5. `/api/sentry-test` queda como disparador controlado: exige el header `x-sentry-test-token` con `SENTRY_TEST_TOKEN`; sin él responde `404` y sin DSN `503`.
+6. El panel es estático y no carga SDK de navegador; la captura es solo servidor. Detalle en `docs/actividad-9/sentry.md`.
