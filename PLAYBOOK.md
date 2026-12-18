@@ -12,3 +12,11 @@
 | 5. Errores | "Integra Sentry en la web y en /api sin enviar datos personales." | El error de prueba aparece |
 | 6. CI/CD | "Crea el workflow: tests y, solo si pasan, deploy." | Deploy desde main en verde |
 | 7. Revisión | "Busca secretos expuestos, borrados físicos y casos sin test." | Hallazgos corregidos |
+
+## GitFlow y PRs
+
+1. `main` solo recibe merges de `release/*` y `hotfix/*` a través de un PR; nunca commits directos.
+2. `develop` integra `feature/*` a través de un PR; nunca commits directos.
+3. Los tags `vX.Y.Z` se crean en `main` después del merge de la release o del hotfix.
+4. Las ramas no se borran al cerrar un PR: quedan como evidencia del flujo.
+5. `.env*`, `.vercel` y `supabase/.temp/` no se rastrean en Git.
