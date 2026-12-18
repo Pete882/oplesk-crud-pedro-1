@@ -1,0 +1,30 @@
+{
+  "name": "oplesk-crud-882",
+  "version": "1.0.2",
+  "private": true,
+  "description": "CRUD de usuarios (Oplesk) sobre Vercel Functions y Supabase con soft delete",
+  "scripts": {
+    "dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/dev-server.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "vitest run tests/unit",
+    "test:api": "vitest run tests/api",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.28.0",
+    "@supabase/supabase-js": "^2.120.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
