@@ -47,7 +47,7 @@ lib/http.ts             -> helpers de respuesta, cuerpo y error 500
 lib/validation.ts       -> validación de correo, nombre, UUID y payloads
 lib/users.ts            -> acceso a datos de public.usuarios
 lib/supabase.ts         -> cliente con SUPABASE_URL + SUPABASE_SECRET_KEY
-public/index.html       -> panel AutoElite GT (consumo del CRUD)
+public/index.html       -> panel Actividad CRUD (consumo del CRUD)
 vercel.json             -> incluye lib/** en el bundle de las funciones
 ```
 

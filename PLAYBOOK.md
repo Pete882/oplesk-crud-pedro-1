@@ -31,7 +31,7 @@
 | PATCH | `/api/users/:id` | `200` actualiza `nombre` y/o `correo` (`400`, `404`, `409`) |
 | DELETE | `/api/users/:id` | `204` soft delete con `deleted_at = now()` (`404`) |
 
-1. El panel `public/index.html` (AutoElite GT) consume estas rutas y muestra `id`, `correo`, `nombre`, `creado_en` y `deleted_at`, además del estado HTTP de cada llamada.
+1. El panel `public/index.html` (Actividad CRUD) consume estas rutas y muestra `id`, `correo`, `nombre`, `creado_en` y `deleted_at`, además del estado HTTP de cada llamada. Incluye buscador por correo/nombre/id y los botones **Modificar usuario** y **Eliminar usuario** sobre la fila seleccionada.
 2. La lógica vive en `lib/` (validación, acceso a datos y helpers de HTTP); los handlers de `api/` solo orquestan.
 3. `SUPABASE_URL` y `SUPABASE_SECRET_KEY` se leen únicamente en el servidor.
 4. Comprobación local: `npm run lint`, `npm run typecheck`, `npm test` y `npm run dev` (`http://localhost:3000`).

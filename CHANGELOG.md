@@ -3,7 +3,7 @@
 ## v1.0.2 - 2026-12-18
 
 - Endpoints del CRUD en `/api/users` (GET, POST, GET por id, PATCH y DELETE con soft delete) sobre Supabase, con validación y códigos `200/201/204/400/404/409/500`.
-- Panel `public/index.html` estilo AutoElite GT: gauge en canvas, paleta naranja/marrón/negro y sección `#usuarios` para crear, editar y eliminar con soft delete.
+- Panel `public/index.html` "Actividad CRUD": gauge compacto en canvas, paleta naranja/marrón/negro, buscador y botones Modificar/Eliminar sobre la fila seleccionada, con estados HTTP de cada llamada.
 - Lógica separada en `lib/` (validación, acceso a datos y helpers HTTP) y Sentry sin PII en los `500`.
 - Scripts `lint`, `typecheck`, `test:unit`, `test:api`, `test` y servidor local `npm run dev`.
 - Contrato de la API en `docs/actividad-7/api-users.md` y rutas añadidas a `PLAYBOOK.md`.

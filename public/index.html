@@ -6,9 +6,13 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="AutoElite GT · CRUD de usuarios con soft delete sobre /api/users"
+      content="Actividad CRUD · Gestión de usuarios con soft delete sobre /api/users"
     />
-    <title>AutoElite GT · Usuarios</title>
+    <title>Actividad CRUD · Usuarios</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0704'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff7a18'/%3E%3C/svg%3E"
+    />
     <style>
       :root {
         --negro: #070503;
@@ -127,26 +131,18 @@
         gap: 0.85rem;
       }
 
-      .brand__mark {
-        display: grid;
-        place-items: center;
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: linear-gradient(145deg, var(--naranja-500), var(--marron-700) 72%);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 191, 125, 0.55),
-          0 10px 30px -12px rgba(255, 122, 24, 0.85);
-        font-family: "Consolas", ui-monospace, monospace;
-        font-weight: 700;
-        letter-spacing: -0.05em;
-        color: #1a0f07;
+      .brand__dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--naranja-500);
+        box-shadow: 0 0 18px 2px rgba(255, 122, 24, 0.75);
       }
 
       .brand__name {
         margin: 0;
-        font-size: 1.3rem;
-        letter-spacing: 0.22em;
+        font-size: 1.45rem;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         font-weight: 700;
       }
@@ -193,9 +189,10 @@
         position: relative;
         margin-top: 2rem;
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
         gap: 1.25rem;
-        padding: clamp(1.1rem, 2.4vw, 1.9rem);
+        align-items: center;
+        padding: clamp(0.9rem, 1.8vw, 1.35rem) clamp(1.1rem, 2.2vw, 1.6rem);
         border: 1px solid var(--linea);
         border-radius: calc(var(--radio) + 6px);
         background:
@@ -223,17 +220,17 @@
       }
 
       #gaugeCanvas {
-        width: min(100%, 420px);
+        width: min(100%, 230px);
         height: auto;
         display: block;
-        filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.7));
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
       }
 
       .gauge__caption {
         margin: 0;
         font-family: "Consolas", ui-monospace, monospace;
-        font-size: 0.7rem;
-        letter-spacing: 0.26em;
+        font-size: 0.6rem;
+        letter-spacing: 0.24em;
         text-transform: uppercase;
         color: var(--crema-dim);
       }
@@ -455,6 +452,73 @@
         overflow-x: auto;
       }
 
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.85rem 1.1rem;
+        border-bottom: 1px solid var(--linea);
+        background: rgba(11, 7, 4, 0.55);
+      }
+
+      .toolbar__search {
+        display: flex;
+        gap: 0.45rem;
+        flex: 1 1 300px;
+        min-width: 220px;
+      }
+
+      .toolbar__search input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.55rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 154, 60, 0.22);
+        background: rgba(7, 5, 3, 0.92);
+        color: var(--crema);
+        font-size: 0.82rem;
+      }
+
+      .toolbar__search input::placeholder {
+        color: rgba(203, 178, 155, 0.45);
+      }
+
+      .toolbar__search input:focus {
+        outline: none;
+        border-color: var(--naranja-500);
+        box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.18);
+      }
+
+      .toolbar__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .toolbar__hint {
+        flex: 1 1 100%;
+        margin: 0;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
       table {
         width: 100%;
         border-collapse: collapse;
@@ -487,6 +551,15 @@
         background: rgba(255, 122, 24, 0.05);
       }
 
+      tbody tr.is-selected {
+        background: rgba(255, 122, 24, 0.12);
+        box-shadow: inset 3px 0 0 var(--naranja-500);
+      }
+
+      tbody tr[data-id] {
+        cursor: pointer;
+      }
+
       .mono {
         font-family: "Consolas", ui-monospace, monospace;
         font-size: 0.76rem;
@@ -515,10 +588,13 @@
         color: var(--naranja-300);
       }
 
-      .row-actions {
-        display: flex;
-        gap: 0.35rem;
-        flex-wrap: wrap;
+      .correo {
+        display: inline-block;
+        max-width: 26ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: bottom;
       }
 
       .empty {
@@ -568,9 +644,9 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <div class="brand__mark" aria-hidden="true">GT</div>
+          <span class="brand__dot" aria-hidden="true"></span>
           <div>
-            <h1 class="brand__name">AutoElite <span>GT</span></h1>
+            <h1 class="brand__name">Actividad <span>CRUD</span></h1>
             <p class="brand__sub">Panel de usuarios</p>
           </div>
         </div>
@@ -583,7 +659,7 @@
 
       <section class="panel" aria-label="Resumen del panel">
         <div class="gauge">
-          <canvas id="gaugeCanvas" width="420" height="248" role="img"
+          <canvas id="gaugeCanvas" width="260" height="160" role="img"
             aria-label="Indicador de usuarios activos"></canvas>
           <p class="gauge__caption">Usuarios activos</p>
         </div>
@@ -639,6 +715,27 @@
             <h2 class="card__title">Registros activos</h2>
             <span class="card__hint"><span id="contador">0</span> <span id="contadorTexto">filas</span></span>
           </div>
+          <div class="toolbar">
+            <div class="toolbar__search">
+              <label class="sr-only" for="busqueda">Buscar usuario por correo, nombre o id</label>
+              <input id="busqueda" type="search" autocomplete="off"
+                placeholder="Buscar por correo, nombre o id…" />
+              <button class="btn btn--primary btn--mini" id="btnBuscar" type="button">
+                Buscar
+              </button>
+            </div>
+            <div class="toolbar__actions">
+              <button class="btn btn--ghost btn--mini" id="btnModificar" type="button" disabled>
+                Modificar usuario
+              </button>
+              <button class="btn btn--ghost btn--mini" id="btnEliminarSel" type="button" disabled>
+                Eliminar usuario
+              </button>
+            </div>
+            <p class="toolbar__hint" id="seleccionHint" aria-live="polite">
+              Ningún usuario seleccionado · haz clic en una fila
+            </p>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -648,12 +745,11 @@
                   <th scope="col">Nombre</th>
                   <th scope="col">Creado en</th>
                   <th scope="col">Deleted at</th>
-                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody id="tablaUsuarios">
                 <tr>
-                  <td colspan="6" class="empty">
+                  <td colspan="5" class="empty">
                     Cargando usuarios…
                   </td>
                 </tr>
@@ -664,7 +760,7 @@
       </section>
 
       <footer>
-        <span>AutoElite GT · CRUD de usuarios</span>
+        <span>Actividad CRUD · Gestión de usuarios</span>
         <span>DELETE = soft delete (deleted_at)</span>
       </footer>
     </main>
@@ -675,6 +771,9 @@
       const API = "/api/users";
       const estado = {
         usuarios: [],
+        visibles: [],
+        seleccionado: null,
+        filtro: "",
         editando: null,
         ocupado: false,
       };
@@ -694,6 +793,11 @@
         guardar: document.getElementById("btnGuardar"),
         cancelar: document.getElementById("btnCancelar"),
         status: document.getElementById("status"),
+        busqueda: document.getElementById("busqueda"),
+        buscar: document.getElementById("btnBuscar"),
+        modificar: document.getElementById("btnModificar"),
+        eliminarSel: document.getElementById("btnEliminarSel"),
+        seleccionHint: document.getElementById("seleccionHint"),
       };
 
       /* ---------- Utilidades ---------- */
@@ -737,8 +841,9 @@
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         const dpr = window.devicePixelRatio || 1;
-        const ancho = canvas.clientWidth || 420;
-        const alto = 248;
+        const ancho = canvas.clientWidth || 230;
+        const alto = Math.round(ancho * 0.62);
+        const u = ancho / 260;
 
         if (canvas.width !== Math.round(ancho * dpr) || canvas.height !== Math.round(alto * dpr)) {
           canvas.width = Math.round(ancho * dpr);
@@ -749,8 +854,8 @@
         ctx.clearRect(0, 0, ancho, alto);
 
         const cx = ancho / 2;
-        const cy = alto - 46;
-        const r = Math.min(ancho * 0.4, 150);
+        const cy = alto - 20 * u;
+        const r = Math.min(ancho * 0.4, 94);
         const inicio = Math.PI * 0.86;
         const fin = Math.PI * 0.14;
         const rango = Math.PI * 2 - (inicio - fin);
@@ -761,7 +866,7 @@
 
         ctx.beginPath();
         ctx.arc(cx, cy, r, inicio, inicio + rango);
-        ctx.lineWidth = 16;
+        ctx.lineWidth = 10 * u;
         ctx.strokeStyle = "rgba(74, 44, 23, 0.9)";
         ctx.stroke();
 
@@ -772,22 +877,22 @@
 
         ctx.beginPath();
         ctx.arc(cx, cy, r, inicio, inicio + rango * p);
-        ctx.lineWidth = 16;
+        ctx.lineWidth = 10 * u;
         ctx.strokeStyle = gradiente;
         ctx.shadowColor = "rgba(255, 122, 24, 0.75)";
-        ctx.shadowBlur = 26;
+        ctx.shadowBlur = 16 * u;
         ctx.stroke();
         ctx.restore();
 
         ctx.save();
         for (let i = 0; i <= 10; i += 1) {
           const a = inicio + (rango * i) / 10;
-          const r1 = r - 20;
-          const r2 = r - (i % 5 === 0 ? 32 : 27);
+          const r1 = r - 13 * u;
+          const r2 = r - (i % 5 === 0 ? 22 : 18) * u;
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
           ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-          ctx.lineWidth = i % 5 === 0 ? 2.4 : 1.2;
+          ctx.lineWidth = (i % 5 === 0 ? 2 : 1) * u;
           ctx.strokeStyle = i % 5 === 0 ? "rgba(255, 191, 125, 0.9)" : "rgba(138, 90, 43, 0.75)";
           ctx.stroke();
         }
@@ -797,19 +902,19 @@
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(aguja) * (r - 34), cy + Math.sin(aguja) * (r - 34));
-        ctx.lineWidth = 3;
+        ctx.lineTo(cx + Math.cos(aguja) * (r - 24 * u), cy + Math.sin(aguja) * (r - 24 * u));
+        ctx.lineWidth = 2 * u;
         ctx.lineCap = "round";
         ctx.strokeStyle = "#ffbf7d";
         ctx.shadowColor = "rgba(255, 122, 24, 0.9)";
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = 12 * u;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 5 * u, 0, Math.PI * 2);
         ctx.fillStyle = "#2a1a10";
         ctx.fill();
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5 * u;
         ctx.strokeStyle = "#ff9a3c";
         ctx.stroke();
         ctx.restore();
@@ -818,11 +923,11 @@
         ctx.save();
         ctx.textAlign = "center";
         ctx.fillStyle = "#f6e9dc";
-        ctx.font = "700 34px Consolas, ui-monospace, monospace";
-        ctx.fillText(String(total), cx, cy - 34);
+        ctx.font = "700 " + Math.round(22 * u) + "px Consolas, ui-monospace, monospace";
+        ctx.fillText(String(total), cx, cy - 24 * u);
         ctx.fillStyle = "#8a5a2b";
-        ctx.font = "600 11px Consolas, ui-monospace, monospace";
-        ctx.fillText("ACTIVOS", cx, cy - 14);
+        ctx.font = "600 " + Math.round(8 * u) + "px Consolas, ui-monospace, monospace";
+        ctx.fillText("ACTIVOS", cx, cy - 9 * u);
         ctx.restore();
       }
 
@@ -841,13 +946,32 @@
         return td;
       }
 
+      function coincide(usuario, termino) {
+        if (!termino) return true;
+        return [usuario.id, usuario.correo, usuario.nombre]
+          .filter(Boolean)
+          .some((valor) => String(valor).toLowerCase().includes(termino));
+      }
+
+      function usuarioSeleccionado() {
+        return estado.usuarios.find((u) => u.id === estado.seleccionado) || null;
+      }
+
+      function seleccionar(id) {
+        estado.seleccionado = estado.seleccionado === id ? null : id;
+        render();
+      }
+
       function render() {
         el.tabla.innerHTML = "";
+
+        const termino = estado.filtro.trim().toLowerCase();
+        estado.visibles = estado.usuarios.filter((usuario) => coincide(usuario, termino));
 
         if (estado.usuarios.length === 0) {
           const fila = document.createElement("tr");
           const celda = document.createElement("td");
-          celda.colSpan = 6;
+          celda.colSpan = 5;
           celda.className = "empty";
           celda.textContent = "No hay usuarios activos.";
           const pista = document.createElement("span");
@@ -855,9 +979,24 @@
           celda.appendChild(pista);
           fila.appendChild(celda);
           el.tabla.appendChild(fila);
+        } else if (estado.visibles.length === 0) {
+          const fila = document.createElement("tr");
+          const celda = document.createElement("td");
+          celda.colSpan = 5;
+          celda.className = "empty";
+          celda.textContent = "Ningún usuario coincide con la búsqueda.";
+          const pista = document.createElement("span");
+          pista.textContent = "Prueba con otro correo, nombre o id";
+          celda.appendChild(pista);
+          fila.appendChild(celda);
+          el.tabla.appendChild(fila);
         } else {
-          for (const usuario of estado.usuarios) {
+          for (const usuario of estado.visibles) {
             const fila = document.createElement("tr");
+            fila.dataset.id = usuario.id;
+            if (estado.seleccionado === usuario.id) fila.classList.add("is-selected");
+            fila.addEventListener("click", () => seleccionar(usuario.id));
+            fila.addEventListener("dblclick", () => iniciarEdicion(usuario));
 
             const id = document.createElement("span");
             id.className = "mono truncate";
@@ -865,35 +1004,33 @@
             id.textContent = usuario.id;
             fila.appendChild(crearCelda(id));
 
-            fila.appendChild(crearCelda(usuario.correo, "mono"));
+            const correo = document.createElement("span");
+            correo.className = "mono correo";
+            correo.title = usuario.correo;
+            correo.textContent = usuario.correo;
+            fila.appendChild(crearCelda(correo));
+
             fila.appendChild(crearCelda(usuario.nombre, ""));
             fila.appendChild(crearCelda(formatearFecha(usuario.creado_en), "mono"));
             fila.appendChild(crearCelda(usuario.deleted_at ? formatearFecha(usuario.deleted_at) : "activo", "mono"));
 
-            const acciones = document.createElement("div");
-            acciones.className = "row-actions";
-
-            const editar = document.createElement("button");
-            editar.type = "button";
-            editar.className = "btn btn--ghost btn--mini";
-            editar.textContent = "Editar";
-            editar.addEventListener("click", () => iniciarEdicion(usuario));
-
-            const borrar = document.createElement("button");
-            borrar.type = "button";
-            borrar.className = "btn btn--ghost btn--mini";
-            borrar.textContent = "Eliminar";
-            borrar.addEventListener("click", () => eliminar(usuario));
-
-            acciones.append(editar, borrar);
-            fila.appendChild(crearCelda(acciones));
             el.tabla.appendChild(fila);
           }
         }
 
-        el.contador.textContent = String(estado.usuarios.length);
-        document.getElementById("contadorTexto").textContent =
-          estado.usuarios.length === 1 ? "fila" : "filas";
+        const seleccionado = usuarioSeleccionado();
+        el.seleccionHint.textContent = seleccionado
+          ? "Seleccionado: " + seleccionado.nombre + " · " + seleccionado.correo
+          : "Ningún usuario seleccionado · haz clic en una fila";
+        el.modificar.disabled = !seleccionado;
+        el.eliminarSel.disabled = !seleccionado;
+
+        el.contador.textContent = String(estado.visibles.length);
+        document.getElementById("contadorTexto").textContent = termino
+          ? "de " + estado.usuarios.length + (estado.usuarios.length === 1 ? " fila" : " filas")
+          : estado.usuarios.length === 1
+            ? "fila"
+            : "filas";
         el.total.textContent = String(estado.usuarios.length);
         el.ultimo.textContent = estado.usuarios.length
           ? formatearFecha(estado.usuarios[0].creado_en) + " · " + estado.usuarios[0].nombre
@@ -922,7 +1059,11 @@
             return;
           }
           estado.usuarios = Array.isArray(cuerpo && cuerpo.data) ? cuerpo.data : [];
-          mostrarEstado(respuesta.status, estado.usuarios.length + " usuarios activos");
+          if (!usuarioSeleccionado()) estado.seleccionado = null;
+          mostrarEstado(
+            respuesta.status,
+            estado.usuarios.length === 1 ? "1 usuario activo" : estado.usuarios.length + " usuarios activos",
+          );
           render();
         } catch (error) {
           mostrarEstado(null, "Error de red al cargar: " + error.message);
@@ -931,14 +1072,17 @@
 
       function iniciarEdicion(usuario) {
         estado.editando = usuario.id;
+        estado.seleccionado = usuario.id;
         el.correo.value = usuario.correo;
         el.nombre.value = usuario.nombre;
         el.titulo.textContent = "Editar usuario";
         el.modo.textContent = "PATCH";
         el.guardar.textContent = "Guardar cambios";
         el.cancelar.hidden = false;
+        render();
         mostrarEstado(200, "Editando " + usuario.id);
         el.correo.focus();
+        el.form.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
       function cancelarEdicion() {
@@ -980,14 +1124,14 @@
           }
 
           const usuario = datos && datos.data;
+          cancelarEdicion();
+          await cargar();
           mostrarEstado(
             respuesta.status,
             editando
               ? "Usuario actualizado: " + (usuario ? usuario.nombre : editando)
               : "Usuario creado: " + (usuario ? usuario.nombre : nombre),
           );
-          cancelarEdicion();
-          await cargar();
         } catch (error) {
           mostrarEstado(null, "Error de red al guardar: " + error.message);
         } finally {
@@ -1009,9 +1153,9 @@
             mostrarEstado(respuesta.status, (cuerpo && cuerpo.error) || "No se pudo eliminar");
             return;
           }
-          mostrarEstado(respuesta.status, "Usuario marcado como eliminado (" + usuario.id + ")");
           if (estado.editando === usuario.id) cancelarEdicion();
           await cargar();
+          mostrarEstado(respuesta.status, "Usuario marcado como eliminado (" + usuario.id + ")");
         } catch (error) {
           mostrarEstado(null, "Error de red al eliminar: " + error.message);
         } finally {
@@ -1019,9 +1163,42 @@
         }
       }
 
+      function buscar() {
+        estado.filtro = el.busqueda.value.trim();
+        render();
+      }
+
+      function modificarSeleccionado() {
+        const usuario = usuarioSeleccionado();
+        if (!usuario) {
+          mostrarEstado(400, "Selecciona un usuario de la tabla para modificarlo");
+          return;
+        }
+        iniciarEdicion(usuario);
+      }
+
+      function eliminarSeleccionado() {
+        const usuario = usuarioSeleccionado();
+        if (!usuario) {
+          mostrarEstado(400, "Selecciona un usuario de la tabla para eliminarlo");
+          return;
+        }
+        eliminar(usuario);
+      }
+
       /* ---------- Arranque ---------- */
       el.form.addEventListener("submit", guardar);
       el.cancelar.addEventListener("click", cancelarEdicion);
+      el.buscar.addEventListener("click", buscar);
+      el.busqueda.addEventListener("input", buscar);
+      el.busqueda.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape") {
+          el.busqueda.value = "";
+          buscar();
+        }
+      });
+      el.modificar.addEventListener("click", modificarSeleccionado);
+      el.eliminarSel.addEventListener("click", eliminarSeleccionado);
       window.addEventListener("resize", animarGauge);
 
       dibujarGauge(0);

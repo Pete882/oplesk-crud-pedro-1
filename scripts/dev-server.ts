@@ -126,6 +126,6 @@ const servidor = createServer(async (req, res) => {
 });
 
 servidor.listen(PORT, () => {
-  console.log(`AutoElite GT · local en http://localhost:${PORT}`);
+  console.log(`Actividad CRUD · local en http://localhost:${PORT}`);
   console.log(`API: http://localhost:${PORT}/api/users`);
 });
