@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="AutoElite GT · CRUD de usuarios con soft delete sobre /api/users"
+    />
+    <title>AutoElite GT · Usuarios</title>
+    <style>
+      :root {
+        --negro: #070503;
+        --negro-2: #0e0a07;
+        --carbon: #16100b;
+        --marron-900: #2a1a10;
+        --marron-700: #4a2c17;
+        --marron-500: #6f4423;
+        --marron-300: #8a5a2b;
+        --naranja-700: #b34a08;
+        --naranja-600: #d95a0b;
+        --naranja-500: #ff7a18;
+        --naranja-400: #ff9a3c;
+        --naranja-300: #ffbf7d;
+        --crema: #f6e9dc;
+        --crema-dim: #cbb29b;
+        --linea: rgba(255, 154, 60, 0.16);
+        --radio: 16px;
+        --sombra: 0 24px 60px -28px rgba(0, 0, 0, 0.95);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        color: var(--crema);
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background-color: var(--negro);
+        background-image:
+          radial-gradient(1200px 620px at 12% -12%, rgba(255, 122, 24, 0.16), transparent 62%),
+          radial-gradient(900px 520px at 92% 8%, rgba(138, 90, 43, 0.2), transparent 60%),
+          radial-gradient(760px 640px at 50% 118%, rgba(111, 68, 35, 0.22), transparent 66%),
+          linear-gradient(180deg, #0b0805 0%, #070503 52%, #0d0906 100%);
+        background-attachment: fixed;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 154, 60, 0.055) 0px,
+            rgba(255, 154, 60, 0.055) 1px,
+            transparent 1px,
+            transparent 72px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 154, 60, 0.045) 0px,
+            rgba(255, 154, 60, 0.045) 1px,
+            transparent 1px,
+            transparent 72px
+          );
+        mask-image: radial-gradient(circle at 50% 22%, rgba(0, 0, 0, 0.95), transparent 82%);
+      }
+
+      .glow {
+        position: fixed;
+        z-index: 0;
+        width: 46vw;
+        height: 46vw;
+        max-width: 620px;
+        max-height: 620px;
+        border-radius: 50%;
+        filter: blur(90px);
+        pointer-events: none;
+        opacity: 0.5;
+      }
+
+      .glow--uno {
+        top: -16vw;
+        left: -10vw;
+        background: radial-gradient(circle, rgba(255, 122, 24, 0.5), transparent 68%);
+      }
+
+      .glow--dos {
+        bottom: -22vw;
+        right: -12vw;
+        background: radial-gradient(circle, rgba(74, 44, 23, 0.85), transparent 70%);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: min(1180px, calc(100% - 2.5rem));
+        margin: 0 auto;
+        padding: clamp(1.5rem, 4vw, 3rem) 0 4rem;
+      }
+
+      /* ---------- Cabecera ---------- */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--linea);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .brand__mark {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, var(--naranja-500), var(--marron-700) 72%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 191, 125, 0.55),
+          0 10px 30px -12px rgba(255, 122, 24, 0.85);
+        font-family: "Consolas", ui-monospace, monospace;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+        color: #1a0f07;
+      }
+
+      .brand__name {
+        margin: 0;
+        font-size: 1.3rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .brand__name span {
+        color: var(--naranja-400);
+      }
+
+      .brand__sub {
+        margin: 0.15rem 0 0;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--crema-dim);
+      }
+
+      .topbar__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .pill {
+        padding: 0.45rem 0.75rem;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        background: rgba(22, 16, 11, 0.78);
+        color: var(--crema-dim);
+      }
+
+      .pill--live {
+        color: var(--naranja-300);
+        border-color: rgba(255, 122, 24, 0.42);
+        box-shadow: inset 0 0 18px -10px rgba(255, 122, 24, 0.9);
+      }
+
+      /* ---------- Panel superior ---------- */
+      .panel {
+        position: relative;
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.25rem;
+        padding: clamp(1.1rem, 2.4vw, 1.9rem);
+        border: 1px solid var(--linea);
+        border-radius: calc(var(--radio) + 6px);
+        background:
+          linear-gradient(160deg, rgba(42, 26, 16, 0.92), rgba(10, 7, 5, 0.94) 62%),
+          linear-gradient(0deg, rgba(255, 122, 24, 0.06), transparent 55%);
+        box-shadow: var(--sombra);
+        overflow: hidden;
+      }
+
+      .panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(115deg, transparent 42%, rgba(255, 154, 60, 0.07) 50%, transparent 58%);
+      }
+
+      .gauge {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      #gaugeCanvas {
+        width: min(100%, 420px);
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.7));
+      }
+
+      .gauge__caption {
+        margin: 0;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--crema-dim);
+      }
+
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        align-content: center;
+      }
+
+      .kpi {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--linea);
+        border-radius: var(--radio);
+        background: linear-gradient(150deg, rgba(28, 19, 12, 0.95), rgba(9, 6, 4, 0.9));
+      }
+
+      .kpi__label {
+        margin: 0;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.64rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+      }
+
+      .kpi__value {
+        margin: 0.45rem 0 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--crema);
+      }
+
+      .kpi__value--small {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--naranja-300);
+        word-break: break-word;
+      }
+
+      /* ---------- Sección usuarios ---------- */
+      #usuarios {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .card {
+        border: 1px solid var(--linea);
+        border-radius: calc(var(--radio) + 4px);
+        background: linear-gradient(165deg, rgba(24, 16, 10, 0.96), rgba(8, 5, 3, 0.97));
+        box-shadow: var(--sombra);
+      }
+
+      .card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid var(--linea);
+      }
+
+      .card__title {
+        margin: 0;
+        font-size: 0.95rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .card__hint {
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.66rem;
+        color: var(--crema-dim);
+      }
+
+      .card__body {
+        padding: 1.25rem;
+      }
+
+      .form {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .field {
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .field label {
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.66rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+      }
+
+      .field input {
+        width: 100%;
+        padding: 0.72rem 0.85rem;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 154, 60, 0.22);
+        background: rgba(7, 5, 3, 0.92);
+        color: var(--crema);
+        font-size: 0.92rem;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+
+      .field input::placeholder {
+        color: rgba(203, 178, 155, 0.45);
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: var(--naranja-500);
+        box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.18);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        padding-top: 0.2rem;
+      }
+
+      .btn {
+        appearance: none;
+        cursor: pointer;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        padding: 0.66rem 1.15rem;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn--primary {
+        background: linear-gradient(140deg, var(--naranja-500), var(--naranja-700));
+        color: #1b0e05;
+        box-shadow: 0 14px 30px -16px rgba(255, 122, 24, 0.95);
+      }
+
+      .btn--primary:hover {
+        box-shadow: 0 18px 36px -14px rgba(255, 122, 24, 0.95);
+      }
+
+      .btn--ghost {
+        background: rgba(42, 26, 16, 0.65);
+        border-color: rgba(255, 154, 60, 0.28);
+        color: var(--naranja-300);
+      }
+
+      .btn--ghost:hover {
+        background: rgba(74, 44, 23, 0.75);
+      }
+
+      .btn--mini {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.62rem;
+        letter-spacing: 0.1em;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .status {
+        margin-top: 0.35rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 12px;
+        border: 1px dashed rgba(255, 154, 60, 0.3);
+        background: rgba(15, 10, 6, 0.85);
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: var(--crema-dim);
+        word-break: break-word;
+      }
+
+      .status strong {
+        color: var(--crema);
+      }
+
+      .status[data-tone="ok"] {
+        border-color: rgba(255, 154, 60, 0.55);
+        box-shadow: inset 0 0 24px -16px rgba(255, 122, 24, 1);
+        color: var(--naranja-300);
+      }
+
+      .status[data-tone="aviso"] {
+        border-color: rgba(217, 164, 65, 0.5);
+        color: #e0b976;
+      }
+
+      .status[data-tone="fallo"] {
+        border-color: rgba(196, 122, 62, 0.55);
+        color: #e8a06a;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 0.75rem 1rem;
+        text-align: left;
+        background: rgba(15, 10, 6, 0.98);
+        border-bottom: 1px solid rgba(255, 154, 60, 0.24);
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 0.72rem 1rem;
+        border-bottom: 1px solid rgba(255, 154, 60, 0.08);
+        vertical-align: top;
+      }
+
+      tbody tr:hover {
+        background: rgba(255, 122, 24, 0.05);
+      }
+
+      .mono {
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.76rem;
+        color: var(--crema-dim);
+      }
+
+      .truncate {
+        display: inline-block;
+        max-width: 15ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: bottom;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 154, 60, 0.32);
+        background: rgba(111, 68, 35, 0.22);
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.64rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--naranja-300);
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .empty {
+        padding: 2.2rem 1.2rem;
+        text-align: center;
+        color: var(--crema-dim);
+        font-size: 0.9rem;
+      }
+
+      .empty span {
+        display: block;
+        margin-top: 0.4rem;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+      }
+
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--linea);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        justify-content: space-between;
+        font-family: "Consolas", ui-monospace, monospace;
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--marron-300);
+      }
+
+      @media (max-width: 900px) {
+        .panel,
+        #usuarios {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow--uno" aria-hidden="true"></div>
+    <div class="glow glow--dos" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">GT</div>
+          <div>
+            <h1 class="brand__name">AutoElite <span>GT</span></h1>
+            <p class="brand__sub">Panel de usuarios</p>
+          </div>
+        </div>
+        <div class="topbar__meta">
+          <span class="pill pill--live">/api/users</span>
+          <span class="pill">soft delete</span>
+          <span class="pill">Supabase</span>
+        </div>
+      </header>
+
+      <section class="panel" aria-label="Resumen del panel">
+        <div class="gauge">
+          <canvas id="gaugeCanvas" width="420" height="248" role="img"
+            aria-label="Indicador de usuarios activos"></canvas>
+          <p class="gauge__caption">Usuarios activos</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <p class="kpi__label">Activos</p>
+            <p class="kpi__value" id="kpiTotal">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">Último registro</p>
+            <p class="kpi__value kpi__value--small" id="kpiUltimo">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">Último estado</p>
+            <p class="kpi__value kpi__value--small" id="kpiEstado">sin llamadas</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="usuarios" aria-label="Gestión de usuarios">
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title" id="formTitulo">Nuevo usuario</h2>
+            <span class="card__hint" id="formModo">POST</span>
+          </div>
+          <div class="card__body">
+            <form class="form" id="usuarioForm" novalidate>
+              <div class="field">
+                <label for="correo">Correo</label>
+                <input id="correo" name="correo" type="email" autocomplete="email"
+                  placeholder="correo del usuario" maxlength="254" required />
+              </div>
+              <div class="field">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" name="nombre" type="text" autocomplete="name"
+                  placeholder="Nombre completo" maxlength="80" required />
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" id="btnGuardar" type="submit">Guardar</button>
+                <button class="btn btn--ghost" id="btnCancelar" type="button" hidden>
+                  Cancelar
+                </button>
+              </div>
+            </form>
+            <p class="status" id="status" role="status" aria-live="polite">
+              Listo. Sin llamadas todavía.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title">Registros activos</h2>
+            <span class="card__hint"><span id="contador">0</span> <span id="contadorTexto">filas</span></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Correo</th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Creado en</th>
+                  <th scope="col">Deleted at</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaUsuarios">
+                <tr>
+                  <td colspan="6" class="empty">
+                    Cargando usuarios…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>AutoElite GT · CRUD de usuarios</span>
+        <span>DELETE = soft delete (deleted_at)</span>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      const API = "/api/users";
+      const estado = {
+        usuarios: [],
+        editando: null,
+        ocupado: false,
+      };
+
+      const el = {
+        canvas: document.getElementById("gaugeCanvas"),
+        total: document.getElementById("kpiTotal"),
+        ultimo: document.getElementById("kpiUltimo"),
+        ultimoEstado: document.getElementById("kpiEstado"),
+        contador: document.getElementById("contador"),
+        tabla: document.getElementById("tablaUsuarios"),
+        form: document.getElementById("usuarioForm"),
+        titulo: document.getElementById("formTitulo"),
+        modo: document.getElementById("formModo"),
+        correo: document.getElementById("correo"),
+        nombre: document.getElementById("nombre"),
+        guardar: document.getElementById("btnGuardar"),
+        cancelar: document.getElementById("btnCancelar"),
+        status: document.getElementById("status"),
+      };
+
+      /* ---------- Utilidades ---------- */
+      const fecha = new Intl.DateTimeFormat("es-ES", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+
+      function formatearFecha(valor) {
+        if (!valor) return "—";
+        const d = new Date(valor);
+        return Number.isNaN(d.getTime()) ? String(valor) : fecha.format(d);
+      }
+
+      function tono(codigo) {
+        if (codigo >= 500) return "fallo";
+        if (codigo >= 400) return "aviso";
+        return "ok";
+      }
+
+      function mostrarEstado(codigo, mensaje) {
+        const etiqueta = codigo === null ? "HTTP —" : "HTTP " + codigo;
+        el.status.dataset.tone = codigo === null ? "fallo" : tono(codigo);
+        el.status.innerHTML =
+          "<strong>" + etiqueta + "</strong> · " + String(mensaje);
+        el.ultimoEstado.textContent = etiqueta;
+      }
+
+      function ocupado(valor) {
+        estado.ocupado = valor;
+        el.guardar.disabled = valor;
+        el.cancelar.disabled = valor;
+        el.guardar.textContent = valor ? "Enviando…" : estado.editando ? "Guardar cambios" : "Guardar";
+      }
+
+      /* ---------- Canvas gauge ---------- */
+      let animacion = 0;
+
+      function dibujarGauge(progreso) {
+        const canvas = el.canvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const ancho = canvas.clientWidth || 420;
+        const alto = 248;
+
+        if (canvas.width !== Math.round(ancho * dpr) || canvas.height !== Math.round(alto * dpr)) {
+          canvas.width = Math.round(ancho * dpr);
+          canvas.height = Math.round(alto * dpr);
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, ancho, alto);
+
+        const cx = ancho / 2;
+        const cy = alto - 46;
+        const r = Math.min(ancho * 0.4, 150);
+        const inicio = Math.PI * 0.86;
+        const fin = Math.PI * 0.14;
+        const rango = Math.PI * 2 - (inicio - fin);
+        const p = Math.max(0, Math.min(1, progreso));
+
+        ctx.save();
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, inicio, inicio + rango);
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = "rgba(74, 44, 23, 0.9)";
+        ctx.stroke();
+
+        const gradiente = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+        gradiente.addColorStop(0, "#b34a08");
+        gradiente.addColorStop(0.55, "#ff7a18");
+        gradiente.addColorStop(1, "#ffbf7d");
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, inicio, inicio + rango * p);
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = gradiente;
+        ctx.shadowColor = "rgba(255, 122, 24, 0.75)";
+        ctx.shadowBlur = 26;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i <= 10; i += 1) {
+          const a = inicio + (rango * i) / 10;
+          const r1 = r - 20;
+          const r2 = r - (i % 5 === 0 ? 32 : 27);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.lineWidth = i % 5 === 0 ? 2.4 : 1.2;
+          ctx.strokeStyle = i % 5 === 0 ? "rgba(255, 191, 125, 0.9)" : "rgba(138, 90, 43, 0.75)";
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const aguja = inicio + rango * p;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(aguja) * (r - 34), cy + Math.sin(aguja) * (r - 34));
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#ffbf7d";
+        ctx.shadowColor = "rgba(255, 122, 24, 0.9)";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#2a1a10";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ff9a3c";
+        ctx.stroke();
+        ctx.restore();
+
+        const total = estado.usuarios.length;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f6e9dc";
+        ctx.font = "700 34px Consolas, ui-monospace, monospace";
+        ctx.fillText(String(total), cx, cy - 34);
+        ctx.fillStyle = "#8a5a2b";
+        ctx.font = "600 11px Consolas, ui-monospace, monospace";
+        ctx.fillText("ACTIVOS", cx, cy - 14);
+        ctx.restore();
+      }
+
+      function animarGauge() {
+        animacion += 1;
+        const objetivo = Math.min(1, estado.usuarios.length / 10);
+        dibujarGauge(objetivo);
+      }
+
+      /* ---------- Render ---------- */
+      function crearCelda(texto, clase) {
+        const td = document.createElement("td");
+        if (clase) td.className = clase;
+        if (texto instanceof Node) td.appendChild(texto);
+        else td.textContent = texto;
+        return td;
+      }
+
+      function render() {
+        el.tabla.innerHTML = "";
+
+        if (estado.usuarios.length === 0) {
+          const fila = document.createElement("tr");
+          const celda = document.createElement("td");
+          celda.colSpan = 6;
+          celda.className = "empty";
+          celda.textContent = "No hay usuarios activos.";
+          const pista = document.createElement("span");
+          pista.textContent = "Crea el primero con el formulario";
+          celda.appendChild(pista);
+          fila.appendChild(celda);
+          el.tabla.appendChild(fila);
+        } else {
+          for (const usuario of estado.usuarios) {
+            const fila = document.createElement("tr");
+
+            const id = document.createElement("span");
+            id.className = "mono truncate";
+            id.title = usuario.id;
+            id.textContent = usuario.id;
+            fila.appendChild(crearCelda(id));
+
+            fila.appendChild(crearCelda(usuario.correo, "mono"));
+            fila.appendChild(crearCelda(usuario.nombre, ""));
+            fila.appendChild(crearCelda(formatearFecha(usuario.creado_en), "mono"));
+            fila.appendChild(crearCelda(usuario.deleted_at ? formatearFecha(usuario.deleted_at) : "activo", "mono"));
+
+            const acciones = document.createElement("div");
+            acciones.className = "row-actions";
+
+            const editar = document.createElement("button");
+            editar.type = "button";
+            editar.className = "btn btn--ghost btn--mini";
+            editar.textContent = "Editar";
+            editar.addEventListener("click", () => iniciarEdicion(usuario));
+
+            const borrar = document.createElement("button");
+            borrar.type = "button";
+            borrar.className = "btn btn--ghost btn--mini";
+            borrar.textContent = "Eliminar";
+            borrar.addEventListener("click", () => eliminar(usuario));
+
+            acciones.append(editar, borrar);
+            fila.appendChild(crearCelda(acciones));
+            el.tabla.appendChild(fila);
+          }
+        }
+
+        el.contador.textContent = String(estado.usuarios.length);
+        document.getElementById("contadorTexto").textContent =
+          estado.usuarios.length === 1 ? "fila" : "filas";
+        el.total.textContent = String(estado.usuarios.length);
+        el.ultimo.textContent = estado.usuarios.length
+          ? formatearFecha(estado.usuarios[0].creado_en) + " · " + estado.usuarios[0].nombre
+          : "sin registros";
+        animarGauge();
+      }
+
+      /* ---------- API ---------- */
+      async function pedir(url, opciones) {
+        const respuesta = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...opciones,
+        });
+        let cuerpo = null;
+        if (respuesta.status !== 204) {
+          cuerpo = await respuesta.json().catch(() => null);
+        }
+        return { respuesta, cuerpo };
+      }
+
+      async function cargar() {
+        try {
+          const { respuesta, cuerpo } = await pedir(API, { method: "GET" });
+          if (!respuesta.ok) {
+            mostrarEstado(respuesta.status, (cuerpo && cuerpo.error) || "No se pudo cargar");
+            return;
+          }
+          estado.usuarios = Array.isArray(cuerpo && cuerpo.data) ? cuerpo.data : [];
+          mostrarEstado(respuesta.status, estado.usuarios.length + " usuarios activos");
+          render();
+        } catch (error) {
+          mostrarEstado(null, "Error de red al cargar: " + error.message);
+        }
+      }
+
+      function iniciarEdicion(usuario) {
+        estado.editando = usuario.id;
+        el.correo.value = usuario.correo;
+        el.nombre.value = usuario.nombre;
+        el.titulo.textContent = "Editar usuario";
+        el.modo.textContent = "PATCH";
+        el.guardar.textContent = "Guardar cambios";
+        el.cancelar.hidden = false;
+        mostrarEstado(200, "Editando " + usuario.id);
+        el.correo.focus();
+      }
+
+      function cancelarEdicion() {
+        estado.editando = null;
+        el.form.reset();
+        el.titulo.textContent = "Nuevo usuario";
+        el.modo.textContent = "POST";
+        el.guardar.textContent = "Guardar";
+        el.cancelar.hidden = true;
+        mostrarEstado(200, "Edición cancelada");
+      }
+
+      async function guardar(evento) {
+        evento.preventDefault();
+        if (estado.ocupado) return;
+
+        const correo = el.correo.value.trim();
+        const nombre = el.nombre.value.trim();
+        if (!correo || !nombre) {
+          mostrarEstado(400, "Correo y nombre son obligatorios");
+          return;
+        }
+
+        const cuerpo = JSON.stringify({ correo, nombre });
+        ocupado(true);
+
+        try {
+          const editando = estado.editando;
+          const url = editando ? API + "/" + editando : API;
+          const { respuesta, cuerpo: datos } = await pedir(url, {
+            method: editando ? "PATCH" : "POST",
+            body: cuerpo,
+          });
+
+          if (!respuesta.ok) {
+            const mensaje = (datos && datos.error) || "No se pudo guardar";
+            mostrarEstado(respuesta.status, mensaje);
+            return;
+          }
+
+          const usuario = datos && datos.data;
+          mostrarEstado(
+            respuesta.status,
+            editando
+              ? "Usuario actualizado: " + (usuario ? usuario.nombre : editando)
+              : "Usuario creado: " + (usuario ? usuario.nombre : nombre),
+          );
+          cancelarEdicion();
+          await cargar();
+        } catch (error) {
+          mostrarEstado(null, "Error de red al guardar: " + error.message);
+        } finally {
+          ocupado(false);
+        }
+      }
+
+      async function eliminar(usuario) {
+        if (estado.ocupado) return;
+        const ok = window.confirm(
+          "Soft delete de " + usuario.nombre + " (" + usuario.correo + "). ¿Continuar?",
+        );
+        if (!ok) return;
+
+        ocupado(true);
+        try {
+          const { respuesta, cuerpo } = await pedir(API + "/" + usuario.id, { method: "DELETE" });
+          if (!respuesta.ok) {
+            mostrarEstado(respuesta.status, (cuerpo && cuerpo.error) || "No se pudo eliminar");
+            return;
+          }
+          mostrarEstado(respuesta.status, "Usuario marcado como eliminado (" + usuario.id + ")");
+          if (estado.editando === usuario.id) cancelarEdicion();
+          await cargar();
+        } catch (error) {
+          mostrarEstado(null, "Error de red al eliminar: " + error.message);
+        } finally {
+          ocupado(false);
+        }
+      }
+
+      /* ---------- Arranque ---------- */
+      el.form.addEventListener("submit", guardar);
+      el.cancelar.addEventListener("click", cancelarEdicion);
+      window.addEventListener("resize", animarGauge);
+
+      dibujarGauge(0);
+      cargar();
+    </script>
+  </body>
+</html>
