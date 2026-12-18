@@ -37,3 +37,11 @@
 4. Comprobación local: `npm run lint`, `npm run typecheck`, `npm test` y `npm run dev` (`http://localhost:3000`).
 5. Contrato detallado en `docs/actividad-7/api-users.md`.
 6. Gotcha: el `unique` de `correo` es global, así que un correo con soft delete sigue devolviendo `409` hasta crear un índice único parcial.
+
+## Actividad 8 · Tests y CI/CD
+
+1. `.github/workflows/ci.yml` corre en cada `push` y `pull_request`: job `test` (`npm ci`, `npm run lint`, `npx vitest run`) en Ubuntu con Node LTS.
+2. El job `deploy` depende de `test` (`needs: test`) y solo se ejecuta con `push` a `main`: `vercel pull`, `vercel build --prod` y `vercel deploy --prebuilt --prod` con `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`.
+3. `vercel.json` fija `git.deploymentEnabled: false`: Vercel no publica por su cuenta y ningún cambio llega a producción si los tests fallan.
+4. Los PR ya no generan preview automático; se revisa en local con `npm run dev` o con un `vercel deploy` manual.
+5. Detalle y secrets en `docs/actividad-8/ci.md`.
