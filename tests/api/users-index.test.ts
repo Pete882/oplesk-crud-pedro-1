@@ -101,6 +101,21 @@ describe("POST /api/users", () => {
     expect(crearUsuario).not.toHaveBeenCalled();
   });
 
+  it("devuelve 400 si el parseo del cuerpo falla en Vercel", async () => {
+    const req = {
+      method: "POST",
+      get body(): unknown {
+        throw new Error("Invalid JSON");
+      },
+    };
+    const { res, captura } = crearRespuesta();
+
+    await handler(req, res);
+
+    expect(captura.status).toBe(400);
+    expect(crearUsuario).not.toHaveBeenCalled();
+  });
+
   it("devuelve 409 si el correo ya existe", async () => {
     vi.mocked(crearUsuario).mockRejectedValue(new DuplicateEmailError());
     const { res, captura } = crearRespuesta();

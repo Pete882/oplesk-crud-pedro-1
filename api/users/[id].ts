@@ -49,7 +49,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     if (method === "PATCH") {
-      const body = readBody(req.body);
+      const body = readBody(req);
       if (body === undefined) {
         sendError(res, 400, "JSON inválido");
         return;

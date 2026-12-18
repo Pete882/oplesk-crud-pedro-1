@@ -1,5 +1,5 @@
 import type { ApiRequest, ApiResponse } from "../lib/http.ts";
-import { captureError, flushSentry } from "./_lib/sentry.ts";
+import { captureError, flushSentry } from "../lib/sentry.ts";
 
 /**
  * Endpoint temporal para comprobar que los 500 llegan a Sentry.

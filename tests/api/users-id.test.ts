@@ -107,6 +107,22 @@ describe("PATCH /api/users/:id", () => {
     expect(actualizarUsuario).not.toHaveBeenCalled();
   });
 
+  it("devuelve 400 si el parseo del cuerpo falla en Vercel", async () => {
+    const req = {
+      method: "PATCH",
+      query: { id: ID },
+      get body(): unknown {
+        throw new Error("Invalid JSON");
+      },
+    };
+    const { res, captura } = crearRespuesta();
+
+    await handler(req, res);
+
+    expect(captura.status).toBe(400);
+    expect(actualizarUsuario).not.toHaveBeenCalled();
+  });
+
   it("devuelve 404 si el usuario no existe", async () => {
     vi.mocked(actualizarUsuario).mockResolvedValue(null);
     const { res, captura } = crearRespuesta();

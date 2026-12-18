@@ -1,4 +1,4 @@
-import { captureError, flushSentry } from "../api/_lib/sentry.ts";
+import { captureError, flushSentry } from "./sentry.ts";
 
 /** Forma mínima de la petición que usan los handlers (Vercel o servidor local). */
 export type ApiRequest = {
@@ -23,12 +23,21 @@ export function sendError(res: ApiResponse, status: number, error: string): void
   res.status(status).json({ error });
 }
 
-/** Convierte el cuerpo recibido en objeto JSON (Vercel ya lo suele traer parseado). */
-export function readBody(body: unknown): unknown {
-  if (typeof body !== "string") return body;
-  if (body.trim() === "") return {};
+/**
+ * Convierte el cuerpo recibido en objeto JSON (Vercel ya lo suele traer parseado).
+ * En Vercel, leer `req.body` con JSON inválido lanza: se traduce a `undefined`
+ * para responder 400 en vez de 500.
+ */
+export function readBody(req: ApiRequest): unknown {
   try {
-    return JSON.parse(body);
+    const body = req.body;
+    if (typeof body !== "string") return body;
+    if (body.trim() === "") return {};
+    try {
+      return JSON.parse(body);
+    } catch {
+      return undefined;
+    }
   } catch {
     return undefined;
   }
