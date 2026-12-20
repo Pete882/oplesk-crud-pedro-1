@@ -1,6 +1,6 @@
 {
   "name": "oplesk-crud-882",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "description": "CRUD de usuarios (Oplesk) sobre Vercel Functions y Supabase con soft delete",

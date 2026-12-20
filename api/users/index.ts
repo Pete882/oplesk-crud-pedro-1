@@ -14,7 +14,7 @@ const RUTA = "/api/users";
 
 /**
  * GET  /api/users -> lista usuarios activos (deleted_at is null)
- * POST /api/users -> crea un usuario (201) y valida correo y nombre
+ * POST /api/users -> crea un usuario (201) y valida correo, nombre y país (opcional)
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const method = req.method ?? "GET";

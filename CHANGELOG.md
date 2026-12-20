@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3 - 2026-12-20
+
+- Campo `pais` en `public.usuarios` (migración `20261220105108_agregar_pais_usuarios`): columna opcional con `check` de 1–60 caracteres.
+- `/api/users` acepta `pais` en `POST` y `PATCH` (`pais: null` lo limpia) y lo devuelve en todas las respuestas; validación en `lib/validation.ts`.
+- Panel `public/index.html`: input de País en el formulario, columna País en la tabla y búsqueda por país.
+
 ## v1.0.2 - 2026-12-18
 
 - Endpoints del CRUD en `/api/users` (GET, POST, GET por id, PATCH y DELETE con soft delete) sobre Supabase, con validación y códigos `200/201/204/400/404/409/500`.
