@@ -697,6 +697,11 @@
                 <input id="nombre" name="nombre" type="text" autocomplete="name"
                   placeholder="Nombre completo" maxlength="80" required />
               </div>
+              <div class="field">
+                <label for="pais">País</label>
+                <input id="pais" name="pais" type="text" autocomplete="country-name"
+                  placeholder="País (opcional)" maxlength="60" />
+              </div>
               <div class="actions">
                 <button class="btn btn--primary" id="btnGuardar" type="submit">Guardar</button>
                 <button class="btn btn--ghost" id="btnCancelar" type="button" hidden>
@@ -717,9 +722,9 @@
           </div>
           <div class="toolbar">
             <div class="toolbar__search">
-              <label class="sr-only" for="busqueda">Buscar usuario por correo, nombre o id</label>
+              <label class="sr-only" for="busqueda">Buscar usuario por correo, nombre, país o id</label>
               <input id="busqueda" type="search" autocomplete="off"
-                placeholder="Buscar por correo, nombre o id…" />
+                placeholder="Buscar por correo, nombre, país o id…" />
               <button class="btn btn--primary btn--mini" id="btnBuscar" type="button">
                 Buscar
               </button>
@@ -743,13 +748,14 @@
                   <th scope="col">ID</th>
                   <th scope="col">Correo</th>
                   <th scope="col">Nombre</th>
+                  <th scope="col">País</th>
                   <th scope="col">Creado en</th>
                   <th scope="col">Deleted at</th>
                 </tr>
               </thead>
               <tbody id="tablaUsuarios">
                 <tr>
-                  <td colspan="5" class="empty">
+                  <td colspan="6" class="empty">
                     Cargando usuarios…
                   </td>
                 </tr>
@@ -790,6 +796,7 @@
         modo: document.getElementById("formModo"),
         correo: document.getElementById("correo"),
         nombre: document.getElementById("nombre"),
+        pais: document.getElementById("pais"),
         guardar: document.getElementById("btnGuardar"),
         cancelar: document.getElementById("btnCancelar"),
         status: document.getElementById("status"),
@@ -948,7 +955,7 @@
 
       function coincide(usuario, termino) {
         if (!termino) return true;
-        return [usuario.id, usuario.correo, usuario.nombre]
+        return [usuario.id, usuario.correo, usuario.nombre, usuario.pais]
           .filter(Boolean)
           .some((valor) => String(valor).toLowerCase().includes(termino));
       }
@@ -971,7 +978,7 @@
         if (estado.usuarios.length === 0) {
           const fila = document.createElement("tr");
           const celda = document.createElement("td");
-          celda.colSpan = 5;
+          celda.colSpan = 6;
           celda.className = "empty";
           celda.textContent = "No hay usuarios activos.";
           const pista = document.createElement("span");
@@ -982,11 +989,11 @@
         } else if (estado.visibles.length === 0) {
           const fila = document.createElement("tr");
           const celda = document.createElement("td");
-          celda.colSpan = 5;
+          celda.colSpan = 6;
           celda.className = "empty";
           celda.textContent = "Ningún usuario coincide con la búsqueda.";
           const pista = document.createElement("span");
-          pista.textContent = "Prueba con otro correo, nombre o id";
+          pista.textContent = "Prueba con otro correo, nombre, país o id";
           celda.appendChild(pista);
           fila.appendChild(celda);
           el.tabla.appendChild(fila);
@@ -1011,6 +1018,7 @@
             fila.appendChild(crearCelda(correo));
 
             fila.appendChild(crearCelda(usuario.nombre, ""));
+            fila.appendChild(crearCelda(usuario.pais || "—", "mono"));
             fila.appendChild(crearCelda(formatearFecha(usuario.creado_en), "mono"));
             fila.appendChild(crearCelda(usuario.deleted_at ? formatearFecha(usuario.deleted_at) : "activo", "mono"));
 
@@ -1075,6 +1083,7 @@
         estado.seleccionado = usuario.id;
         el.correo.value = usuario.correo;
         el.nombre.value = usuario.nombre;
+        el.pais.value = usuario.pais || "";
         el.titulo.textContent = "Editar usuario";
         el.modo.textContent = "PATCH";
         el.guardar.textContent = "Guardar cambios";
@@ -1101,12 +1110,14 @@
 
         const correo = el.correo.value.trim();
         const nombre = el.nombre.value.trim();
+        const pais = el.pais.value.trim();
         if (!correo || !nombre) {
           mostrarEstado(400, "Correo y nombre son obligatorios");
           return;
         }
 
-        const cuerpo = JSON.stringify({ correo, nombre });
+        const payload = { correo, nombre, pais: pais || null };
+        const cuerpo = JSON.stringify(payload);
         ocupado(true);
 
         try {

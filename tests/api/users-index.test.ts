@@ -18,6 +18,7 @@ const USUARIO = {
   id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
   correo: CORREO,
   nombre: "Ana Pérez",
+  pais: "Guatemala",
   creado_en: "2026-12-18T10:00:00.000Z",
   deleted_at: null,
 };
@@ -72,6 +73,36 @@ describe("POST /api/users", () => {
     expect(captura.body).toEqual({ data: USUARIO });
     expect(captura.headers.Location).toBe(`/api/users/${USUARIO.id}`);
     expect(crearUsuario).toHaveBeenCalledWith({ correo: CORREO, nombre: "Ana Pérez" });
+  });
+
+  it("acepta el país opcional y lo envía al crear", async () => {
+    vi.mocked(crearUsuario).mockResolvedValue(USUARIO);
+    const { res, captura } = crearRespuesta();
+
+    await handler(
+      { method: "POST", body: { correo: CORREO, nombre: "Ana Pérez", pais: " Guatemala " } },
+      res,
+    );
+
+    expect(captura.status).toBe(201);
+    expect(crearUsuario).toHaveBeenCalledWith({
+      correo: CORREO,
+      nombre: "Ana Pérez",
+      pais: "Guatemala",
+    });
+  });
+
+  it("devuelve 400 si el país supera 60 caracteres", async () => {
+    const { res, captura } = crearRespuesta();
+
+    await handler(
+      { method: "POST", body: { correo: CORREO, nombre: "Ana", pais: "x".repeat(61) } },
+      res,
+    );
+
+    expect(captura.status).toBe(400);
+    expect((captura.body as { error: string }).error).toMatch(/país/);
+    expect(crearUsuario).not.toHaveBeenCalled();
   });
 
   it("devuelve 400 si falta el nombre", async () => {

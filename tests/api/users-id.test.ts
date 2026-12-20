@@ -26,6 +26,7 @@ const USUARIO = {
   id: ID,
   correo: CORREO,
   nombre: "Ana Pérez",
+  pais: "Guatemala",
   creado_en: "2026-12-18T10:00:00.000Z",
   deleted_at: null,
 };
@@ -87,6 +88,26 @@ describe("PATCH /api/users/:id", () => {
     expect(captura.status).toBe(200);
     expect(captura.body).toEqual({ data: { ...USUARIO, nombre: "Ana Gómez" } });
     expect(actualizarUsuario).toHaveBeenCalledWith(ID, { nombre: "Ana Gómez" });
+  });
+
+  it("devuelve 200 al actualizar solo el país", async () => {
+    vi.mocked(actualizarUsuario).mockResolvedValue({ ...USUARIO, pais: "México" });
+    const { res, captura } = crearRespuesta();
+
+    await handler({ method: "PATCH", query: { id: ID }, body: { pais: " México " } }, res);
+
+    expect(captura.status).toBe(200);
+    expect(actualizarUsuario).toHaveBeenCalledWith(ID, { pais: "México" });
+  });
+
+  it("permite limpiar el país con null", async () => {
+    vi.mocked(actualizarUsuario).mockResolvedValue({ ...USUARIO, pais: null });
+    const { res, captura } = crearRespuesta();
+
+    await handler({ method: "PATCH", query: { id: ID }, body: { pais: null } }, res);
+
+    expect(captura.status).toBe(200);
+    expect(actualizarUsuario).toHaveBeenCalledWith(ID, { pais: null });
   });
 
   it("devuelve 400 si no hay campos válidos", async () => {

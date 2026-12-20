@@ -5,6 +5,7 @@ export type Usuario = {
   id: string;
   correo: string;
   nombre: string;
+  pais: string | null;
   creado_en: string;
   deleted_at: string | null;
 };
@@ -18,7 +19,7 @@ export class DuplicateEmailError extends Error {
 }
 
 const TABLA = "usuarios";
-const COLUMNAS = "id, correo, nombre, creado_en, deleted_at";
+const COLUMNAS = "id, correo, nombre, pais, creado_en, deleted_at";
 
 function esDuplicado(error: { code?: string } | null): boolean {
   return error?.code === "23505";
@@ -53,10 +54,14 @@ export async function obtenerUsuario(id: string): Promise<Usuario | null> {
   return (data as Usuario | null) ?? null;
 }
 
-export async function crearUsuario(input: { correo: string; nombre: string }): Promise<Usuario> {
+export async function crearUsuario(input: {
+  correo: string;
+  nombre: string;
+  pais?: string;
+}): Promise<Usuario> {
   const { data, error } = await cliente()
     .from(TABLA)
-    .insert({ correo: input.correo, nombre: input.nombre })
+    .insert({ correo: input.correo, nombre: input.nombre, pais: input.pais ?? null })
     .select(COLUMNAS)
     .single();
 
@@ -65,10 +70,10 @@ export async function crearUsuario(input: { correo: string; nombre: string }): P
   return data as Usuario;
 }
 
-/** Actualiza nombre y/o correo de un usuario activo. Devuelve null si no existe. */
+/** Actualiza nombre, correo y/o país de un usuario activo. Devuelve null si no existe. */
 export async function actualizarUsuario(
   id: string,
-  patch: { correo?: string; nombre?: string },
+  patch: { correo?: string; nombre?: string; pais?: string | null },
 ): Promise<Usuario | null> {
   const { data, error } = await cliente()
     .from(TABLA)
