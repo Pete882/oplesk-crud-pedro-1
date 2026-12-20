@@ -2,11 +2,12 @@
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-export type UsuarioInput = { correo: string; nombre: string };
-export type UsuarioPatch = { correo?: string; nombre?: string };
+export type UsuarioInput = { correo: string; nombre: string; pais?: string };
+export type UsuarioPatch = { correo?: string; nombre?: string; pais?: string | null };
 
 export const MAX_CORREO = 254;
 export const MAX_NOMBRE = 80;
+export const MAX_PAIS = 60;
 
 const CORREO_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -40,11 +41,28 @@ export function normalizarNombre(raw: unknown): ValidationResult<string> {
   return { ok: true, value: nombre };
 }
 
+/**
+ * País: campo opcional. null/undefined y cadena vacía se guardan como null;
+ * si llega texto se recorta y se limita a MAX_PAIS caracteres.
+ */
+export function normalizarPais(raw: unknown): ValidationResult<string | null> {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  if (typeof raw !== "string") return { ok: false, error: "El país debe ser texto" };
+
+  const pais = raw.trim();
+  if (pais.length === 0) return { ok: true, value: null };
+  if (pais.length > MAX_PAIS) {
+    return { ok: false, error: `El país no puede superar ${MAX_PAIS} caracteres` };
+  }
+
+  return { ok: true, value: pais };
+}
+
 function esObjeto(body: unknown): body is Record<string, unknown> {
   return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
-/** POST /api/users: exige correo y nombre. */
+/** POST /api/users: exige correo y nombre; el país es opcional. */
 export function parseCrearUsuario(body: unknown): ValidationResult<UsuarioInput> {
   if (!esObjeto(body)) return { ok: false, error: "El cuerpo debe ser un objeto JSON" };
 
@@ -54,10 +72,16 @@ export function parseCrearUsuario(body: unknown): ValidationResult<UsuarioInput>
   const nombre = normalizarNombre(body.nombre);
   if (!nombre.ok) return nombre;
 
-  return { ok: true, value: { correo: correo.value, nombre: nombre.value } };
+  const pais = normalizarPais(body.pais);
+  if (!pais.ok) return pais;
+
+  const value: UsuarioInput = { correo: correo.value, nombre: nombre.value };
+  if (pais.value !== null) value.pais = pais.value;
+
+  return { ok: true, value };
 }
 
-/** PATCH /api/users/:id: solo nombre y/o correo; el resto de campos se ignora. */
+/** PATCH /api/users/:id: solo nombre, correo y/o país; el resto de campos se ignora. */
 export function parseActualizarUsuario(body: unknown): ValidationResult<UsuarioPatch> {
   if (!esObjeto(body)) return { ok: false, error: "El cuerpo debe ser un objeto JSON" };
 
@@ -75,8 +99,14 @@ export function parseActualizarUsuario(body: unknown): ValidationResult<UsuarioP
     patch.nombre = nombre.value;
   }
 
-  if (patch.correo === undefined && patch.nombre === undefined) {
-    return { ok: false, error: "Solo se puede actualizar nombre y/o correo" };
+  if (body.pais !== undefined) {
+    const pais = normalizarPais(body.pais);
+    if (!pais.ok) return pais;
+    patch.pais = pais.value;
+  }
+
+  if (patch.correo === undefined && patch.nombre === undefined && patch.pais === undefined) {
+    return { ok: false, error: "Solo se puede actualizar nombre, correo y/o país" };
   }
 
   return { ok: true, value: patch };

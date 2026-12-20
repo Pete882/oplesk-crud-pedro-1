@@ -25,7 +25,7 @@ function leerId(req: ApiRequest): string {
 
 /**
  * GET    /api/users/:id -> usuario activo (200/404)
- * PATCH  /api/users/:id -> actualiza nombre y/o correo (200/400/404/409)
+ * PATCH  /api/users/:id -> actualiza nombre, correo y/o país (200/400/404/409)
  * DELETE /api/users/:id -> soft delete: fija deleted_at = now() (204/404)
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {

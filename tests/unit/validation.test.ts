@@ -3,9 +3,12 @@ import {
   isUuid,
   normalizarCorreo,
   normalizarNombre,
+  normalizarPais,
   parseActualizarUsuario,
   parseCrearUsuario,
 } from "../../lib/validation.ts";
+
+const CORREO = ["ana", "autoelite.test"].join("@");
 
 describe("isUuid", () => {
   it("acepta un UUID válido", () => {
@@ -51,6 +54,24 @@ describe("normalizarNombre", () => {
   });
 });
 
+describe("normalizarPais", () => {
+  it("recorta espacios y devuelve el país", () => {
+    expect(normalizarPais("  Guatemala  ")).toEqual({ ok: true, value: "Guatemala" });
+  });
+
+  it("trata vacío, null y undefined como sin país", () => {
+    expect(normalizarPais("")).toEqual({ ok: true, value: null });
+    expect(normalizarPais("   ")).toEqual({ ok: true, value: null });
+    expect(normalizarPais(null)).toEqual({ ok: true, value: null });
+    expect(normalizarPais(undefined)).toEqual({ ok: true, value: null });
+  });
+
+  it("rechaza valores que no son texto o superan 60 caracteres", () => {
+    expect(normalizarPais(10).ok).toBe(false);
+    expect(normalizarPais("x".repeat(61)).ok).toBe(false);
+  });
+});
+
 describe("parseCrearUsuario", () => {
   it("acepta un cuerpo válido y recorta los valores", () => {
     const parsed = parseCrearUsuario({ correo: " test@dominio.test ", nombre: " Test " });
@@ -58,6 +79,23 @@ describe("parseCrearUsuario", () => {
       ok: true,
       value: { correo: "test@dominio.test", nombre: "Test" },
     });
+  });
+
+  it("incluye el país cuando llega informado", () => {
+    const parsed = parseCrearUsuario({
+      correo: CORREO,
+      nombre: "Test",
+      pais: " Guatemala ",
+    });
+    expect(parsed).toEqual({
+      ok: true,
+      value: { correo: CORREO, nombre: "Test", pais: "Guatemala" },
+    });
+  });
+
+  it("omite el país cuando llega vacío", () => {
+    const parsed = parseCrearUsuario({ correo: CORREO, nombre: "Test", pais: "  " });
+    expect(parsed).toEqual({ ok: true, value: { correo: CORREO, nombre: "Test" } });
   });
 
   it("rechaza cuerpos que no son objetos", () => {
@@ -91,6 +129,17 @@ describe("parseActualizarUsuario", () => {
       ok: true,
       value: { correo: "nuevo@dominio.test" },
     });
+  });
+
+  it("acepta solo país y lo recorta", () => {
+    expect(parseActualizarUsuario({ pais: " Costa Rica " })).toEqual({
+      ok: true,
+      value: { pais: "Costa Rica" },
+    });
+  });
+
+  it("acepta pais null para limpiarlo", () => {
+    expect(parseActualizarUsuario({ pais: null })).toEqual({ ok: true, value: { pais: null } });
   });
 
   it("ignora campos no permitidos y falla si no queda nada útil", () => {
